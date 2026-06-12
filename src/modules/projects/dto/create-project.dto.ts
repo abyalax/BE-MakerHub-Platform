@@ -1,5 +1,5 @@
 import { Exclude, Expose } from 'class-transformer';
-import { IsArray, IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsArray, IsEnum, IsInt, IsNotEmpty, IsNumber, IsObject, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { ContentAccessType } from '../project.enums';
 
 @Exclude()
@@ -26,6 +26,11 @@ export class CreateProjectDto {
   @IsNotEmpty()
   @IsString()
   description: string;
+
+  @Expose()
+  @IsOptional()
+  @IsObject()
+  contentJson?: Record<string, unknown>;
 
   @Expose()
   @IsOptional()

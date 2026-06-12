@@ -58,6 +58,8 @@ export class ProjectDto {
   @Expose() slug: string;
   @Expose() summary?: string | null;
   @Expose() description: string;
+  @Expose() contentJson?: Record<string, unknown> | null;
+  @Expose() tocJson?: Record<string, unknown>[] | null;
   @Expose() objectives: string[];
   @Expose() accessType: ContentAccessType;
   @Expose() status: ContentStatus;

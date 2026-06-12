@@ -23,6 +23,17 @@ import { ProjectRepository } from './projects.repository';
 export type RequestRole = { id: string; name: string };
 export type RequestUser = { id: string; name: string; email: string; roles?: RequestRole[] };
 type ModeratableProjectStatus = ContentStatus.PUBLISHED | ContentStatus.ARCHIVED | ContentStatus.REJECTED;
+type TiptapNode = {
+  type?: string;
+  attrs?: Record<string, unknown>;
+  content?: TiptapNode[];
+  text?: string;
+};
+type TocItem = {
+  id: string;
+  title: string;
+  level: number;
+};
 type MentorProfileRecord = {
   id: string;
   userId: string;
@@ -52,6 +63,43 @@ const toSlug = (value: string): string =>
     .slice(0, 240) || 'project';
 
 const hasRole = (user: RequestUser | undefined, roleName: string): boolean => user?.roles?.some((role) => role.name === roleName) ?? false;
+
+const getNodeText = (node: TiptapNode): string => {
+  if (typeof node.text === 'string') return node.text;
+  return node.content?.map(getNodeText).join('') ?? '';
+};
+
+const toTocId = (value: string): string =>
+  value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'section';
+
+const buildToc = (contentJson?: TiptapNode): TocItem[] => {
+  if (!contentJson) return [];
+
+  const usedIds = new Map<string, number>();
+  const toc: TocItem[] = [];
+
+  const visit = (node: TiptapNode): void => {
+    if (node.type === 'heading') {
+      const title = getNodeText(node).trim();
+      const level = typeof node.attrs?.level === 'number' ? node.attrs.level : 1;
+      if (title) {
+        const baseId = toTocId(title);
+        const nextCount = (usedIds.get(baseId) ?? 0) + 1;
+        usedIds.set(baseId, nextCount);
+        toc.push({ id: nextCount === 1 ? baseId : `${baseId}-${nextCount}`, title, level });
+      }
+    }
+
+    node.content?.forEach(visit);
+  };
+
+  visit(contentJson);
+  return toc;
+};
 
 @Injectable()
 export class ProjectsService {
@@ -175,6 +223,8 @@ export class ProjectsService {
       slug: await this.createUniqueSlug(payload.slug ?? payload.title),
       summary: payload.summary ?? null,
       description: payload.description,
+      contentJson: payload.contentJson ?? null,
+      tocJson: buildToc(payload.contentJson),
       objectives: payload.objectives ?? [],
       accessType: payload.accessType,
       status: ContentStatus.DRAFT,
@@ -193,6 +243,7 @@ export class ProjectsService {
       slug: payload.slug ? await this.createUniqueSlug(payload.slug, id) : project.slug,
       categoryId: payload.categoryId === undefined ? project.categoryId : payload.categoryId,
       coverAssetId: payload.coverAssetId === undefined ? project.coverAssetId : payload.coverAssetId,
+      tocJson: payload.contentJson === undefined ? project.tocJson : buildToc(payload.contentJson),
     });
 
     await this.projectRepository.save(next);
@@ -344,6 +395,9 @@ export class ProjectsService {
         'project.title',
         'project.slug',
         'project.summary',
+        'project.description',
+        'project.contentJson',
+        'project.tocJson',
         'project.accessType',
         'project.price',
         'project.currency',
@@ -484,6 +538,9 @@ export class ProjectsService {
       title: project.title,
       slug: project.slug,
       summary: project.summary,
+      description: project.description,
+      contentJson: (project.contentJson as Record<string, unknown> | null | undefined) ?? null,
+      tocJson: (project.tocJson as Record<string, unknown>[] | null | undefined) ?? null,
       accessType: project.accessType,
       price: project.price,
       currency: project.currency,

@@ -48,6 +48,12 @@ export class Project {
   @Column({ type: 'text' })
   description: string;
 
+  @Column({ name: 'content_json', type: 'jsonb', nullable: true })
+  contentJson?: unknown;
+
+  @Column({ name: 'toc_json', type: 'jsonb', nullable: true })
+  tocJson?: unknown;
+
   @Column({ type: 'jsonb', nullable: true })
   objectives?: unknown;
 

@@ -40,6 +40,15 @@ export class ProjectListDto {
   summary?: string | null;
 
   @Expose()
+  description?: string | null;
+
+  @Expose()
+  contentJson?: Record<string, unknown> | null;
+
+  @Expose()
+  tocJson?: Record<string, unknown>[] | null;
+
+  @Expose()
   accessType: ContentAccessType;
 
   @Expose()
