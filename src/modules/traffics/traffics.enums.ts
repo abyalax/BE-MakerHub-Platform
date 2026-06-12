@@ -1,0 +1,7 @@
+export enum TrafficEventType {
+  PAGE_VIEW = 'PAGE_VIEW',
+  PROJECT_VIEW = 'PROJECT_VIEW',
+  CLASS_VIEW = 'CLASS_VIEW',
+  MENTOR_VIEW = 'MENTOR_VIEW',
+  SEARCH = 'SEARCH',
+}

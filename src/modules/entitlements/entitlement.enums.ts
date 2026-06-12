@@ -1,0 +1,5 @@
+export enum EntitlementType {
+  PURCHASE = 'PURCHASE',
+  SUBSCRIPTION = 'SUBSCRIPTION',
+  ADMIN_GRANT = 'ADMIN_GRANT',
+}
