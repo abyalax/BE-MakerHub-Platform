@@ -14,10 +14,10 @@ export class Bookmark {
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
-  @Column({ name: 'project_id', type: 'int', nullable: true })
+  @Column({ name: 'project_id', type: 'uuid', nullable: true })
   projectId?: string;
 
-  @Column({ name: 'class_id', type: 'int', nullable: true })
+  @Column({ name: 'class_id', type: 'uuid', nullable: true })
   classId?: string;
 
   @Column({ name: 'is_favorite', type: 'boolean', default: false })

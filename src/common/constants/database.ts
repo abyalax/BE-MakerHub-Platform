@@ -12,6 +12,8 @@ export const REPOSITORY = {
   GENERATED_EVENT_TICKET: 'generated_event_ticket_repository',
   PAYMENT: 'payment_repository',
   TRANSACTION: 'transaction_repository',
+  ENTITLEMENT: 'entitlement_repository',
+  ENROLLMENT: 'enrollment_repository',
   EVENT_REMINDER: 'event_reminder_repository',
   NOTIFICATION: 'notification_repository',
 
@@ -19,8 +21,12 @@ export const REPOSITORY = {
   PROJECT_ASSIGNMENT: 'project_assignment_repository',
   PROJECT_SECTION: 'project_section_repository',
   PROJECT_LESSON: 'project_lesson_repository',
+  LESSON_PROGRESS: 'lesson_progress_repository',
+  PROJECT_PROGRESS: 'project_progress_repository',
 
   COMPLETION_CRITERIA: 'completion_criteria_repository',
+  LEARNING_CLASS: 'learning_class_repository',
+  CLASS_PROJECT: 'class_project_repository',
 
   CATEGORY: 'category_repository',
   MENTOR_PROFILE: 'mentor_profile_repository',

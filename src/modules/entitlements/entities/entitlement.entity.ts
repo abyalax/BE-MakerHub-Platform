@@ -26,7 +26,7 @@ export class Entitlement {
   @Column({ name: 'order_id', type: 'uuid', nullable: true })
   orderId?: string;
 
-  @Column({ name: 'subscription_id', type: 'int', nullable: true })
+  @Column({ name: 'subscription_id', type: 'uuid', nullable: true })
   subscriptionId?: string;
 
   @Column({ type: 'enum', enum: EntitlementType })

@@ -13,12 +13,6 @@ export class CreateProjectDto {
   @Expose()
   @IsOptional()
   @IsString()
-  @MaxLength(280)
-  slug?: string;
-
-  @Expose()
-  @IsOptional()
-  @IsString()
   @MaxLength(500)
   summary?: string;
 

@@ -7,7 +7,7 @@ import { RevenueShareRule } from '~/modules/revenue/entities/revenue-share-rule.
 import { MentorPayout } from '~/modules/mentors/entities/mentor-payout.entity';
 import { Visitor } from '~/modules/users/entities/visitor.entity';
 import { TrafficEvent } from '~/modules/traffics/entities/traffic.entity';
-import * as mock from '../mock/operational-metrics.mock';
+import * as mock from '../mock';
 
 export class OperationalMetricsSeeder implements Seeder {
   track = true;

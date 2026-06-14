@@ -1,5 +1,5 @@
 import { Exclude, Expose } from 'class-transformer';
-import { IsEmail, IsString, Matches, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength } from 'class-validator';
 
 @Exclude()
 export class SignUpDto {
@@ -19,4 +19,9 @@ export class SignUpDto {
   @Matches(/\d/, { message: 'Password harus mengandung angka' })
   @Matches(/[^A-Za-z0-9]/, { message: 'Password harus mengandung simbol' })
   password: string;
+
+  @Expose()
+  @IsOptional()
+  @IsIn(['mentor', 'student'])
+  role?: 'mentor' | 'student';
 }

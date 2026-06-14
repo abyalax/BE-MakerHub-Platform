@@ -75,6 +75,10 @@ export class UserService {
     );
   }
 
+  getRolesFromUser(user: User): string[] {
+    return user.roles?.map((role) => role.name) ?? [];
+  }
+
   async saveRefreshToken(userId: string, refreshToken: string) {
     return await this.userRepository.update(userId, { refreshToken });
   }

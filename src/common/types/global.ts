@@ -1,6 +1,7 @@
 import { User } from '~/modules/users/entities/user.entity';
 
-export interface UserPayload extends Omit<User, 'roles' | 'password'> {
+export interface UserPayload extends Omit<User, 'password' | 'roles'> {
+  roles: string[];
   permissions: string[];
 }
 

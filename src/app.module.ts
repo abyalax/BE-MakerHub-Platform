@@ -22,6 +22,10 @@ import { QrModule } from './modules/qr-code/qr-code.module';
 import { NotificationModule } from './modules/notifications/notification.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { RedisOptions } from 'ioredis';
+import { LearningModule } from './modules/learning/learning.module';
+import { PaymentModule } from './modules/payments/payment.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { EnrollmentsModule } from './modules/enrollments/enrollments.module';
 
 const gracefulShutdownImports =
   process.env.NODE_ENV === 'test'
@@ -90,6 +94,10 @@ const gracefulShutdownImports =
     QrModule,
     NotificationModule,
     ProjectsModule,
+    LearningModule,
+    PaymentModule,
+    DashboardModule,
+    EnrollmentsModule,
   ],
   controllers: [AppController],
   providers: [

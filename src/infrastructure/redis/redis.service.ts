@@ -88,6 +88,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   async get<T>(key: string): Promise<T | null> {
     const value = await this.client.get(key);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return value ? JSON.parse(value) : null;
   }
 

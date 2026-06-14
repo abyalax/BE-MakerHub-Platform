@@ -13,7 +13,7 @@ export class LessonProgress {
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
-  @Column({ name: 'lesson_id', type: 'int' })
+  @Column({ name: 'lesson_id', type: 'uuid' })
   lessonId?: string;
 
   @Column({ type: 'enum', enum: ProgressStatus, default: ProgressStatus.NOT_STARTED })

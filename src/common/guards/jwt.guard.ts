@@ -26,6 +26,7 @@ export class JwtGuard implements CanActivate {
         email: verifyToken.email,
         id: verifyToken.id,
         permissions: verifyToken?.permissions ?? [],
+        roles: verifyToken?.roles ?? [],
       };
       return true;
     } catch (err) {

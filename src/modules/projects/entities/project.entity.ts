@@ -81,7 +81,7 @@ export class Project {
   currency: string;
 
   @Column({ name: 'published_at', type: 'timestamp', nullable: true })
-  publishedAt?: Date;
+  publishedAt?: Date | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

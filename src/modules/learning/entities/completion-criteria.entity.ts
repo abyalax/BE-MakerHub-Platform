@@ -14,10 +14,10 @@ export class CompletionCriteria {
   @Column({ name: 'project_id', type: 'uuid', nullable: true })
   projectId?: string;
 
-  @Column({ name: 'lesson_id', type: 'int', nullable: true })
+  @Column({ name: 'lesson_id', type: 'uuid', nullable: true })
   lessonId?: string;
 
-  @Column({ name: 'assignment_id', type: 'int', nullable: true })
+  @Column({ name: 'assignment_id', type: 'uuid', nullable: true })
   assignmentId?: string;
 
   @Column({ type: 'varchar', length: 255 })

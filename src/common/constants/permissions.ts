@@ -79,4 +79,18 @@ export const PERMISSIONS = Object.freeze({
     UPDATE: 'project:update',
     DELETE: 'project:delete',
   },
+
+  LEARNING: {
+    READ: 'class:read',
+    CREATE: 'class:create',
+    UPDATE: 'class:update',
+    DELETE: 'class:delete',
+  },
+
+  ENROLLMENT: {
+    READ: 'enrollment:read',
+    CREATE: 'enrollment:create',
+    UPDATE: 'enrollment:update',
+    DELETE: 'enrollment:delete',
+  },
 });

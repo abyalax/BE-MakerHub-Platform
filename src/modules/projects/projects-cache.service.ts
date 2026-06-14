@@ -5,7 +5,9 @@ import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { LessonDto, MediaObjectPayloadDto, MentorStatusDto, SectionDto } from './dto/project-content.dto';
 import { ContentStatus } from './project.enums';
-import { ProjectsService, RequestUser } from './projects.service';
+import { ProjectsService } from './projects.service';
+import { UserPayload } from '~/common/types/global';
+import { QueryCategoryProjectDto } from './dto/query-category-project.dto';
 
 @Injectable()
 export class ProjectsCacheService {
@@ -20,8 +22,8 @@ export class ProjectsCacheService {
     return `${this.KEY_PREFIX}:public:list:${JSON.stringify(query)}`;
   }
 
-  async listCategories() {
-    return this.cache.getOrSet(`${this.KEY_PREFIX}:categories`, () => this.projectsService.listCategories(), 300);
+  async listCategories(query: QueryCategoryProjectDto) {
+    return this.cache.getOrSet(`${this.KEY_PREFIX}:categories`, () => this.projectsService.listCategories(query), 300);
   }
 
   async listPublic(query: QueryProjectDto) {
@@ -40,75 +42,87 @@ export class ProjectsCacheService {
     return this.cache.getOrSet(`${this.KEY_PREFIX}:mentor:${id}`, () => this.projectsService.getPublicMentor(id), 300);
   }
 
-  async listMine(user: RequestUser, query: QueryProjectDto) {
+  async listMine(user: UserPayload, query: QueryProjectDto) {
     return this.projectsService.listMine(user, query);
   }
 
-  async getMine(user: RequestUser, id: string) {
+  async getMine(user: UserPayload, id: string) {
     return this.projectsService.getMine(user, id);
   }
 
-  async createProject(user: RequestUser, payload: CreateProjectDto) {
+  async createProject(user: UserPayload, payload: CreateProjectDto) {
     const result = await this.projectsService.createProject(user, payload);
     await this.invalidateProjectLists();
     return result;
   }
 
-  async updateProject(user: RequestUser, id: string, payload: UpdateProjectDto) {
+  async updateProject(user: UserPayload, id: string, payload: UpdateProjectDto) {
     const result = await this.projectsService.updateProject(user, id, payload);
     await this.invalidateProjectLists();
     return result;
   }
 
-  async publishProject(user: RequestUser, id: string) {
+  async publishProject(user: UserPayload, id: string) {
     const result = await this.projectsService.publishProject(user, id);
     await this.invalidateProjectLists();
     return result;
   }
 
-  async archiveProject(user: RequestUser, id: string) {
+  async archiveProject(user: UserPayload, id: string) {
     const result = await this.projectsService.archiveProject(user, id);
     await this.invalidateProjectLists();
     return result;
   }
 
-  async createSection(user: RequestUser, projectId: string, payload: SectionDto) {
+  async unpublishProject(user: UserPayload, id: string) {
+    const result = await this.projectsService.unpublishProject(user, id);
+    await this.invalidateProjectLists();
+    return result;
+  }
+
+  async deleteProject(user: UserPayload, id: string) {
+    const result = await this.projectsService.deleteProject(user, id);
+    await this.invalidateProjectLists();
+    return result;
+  }
+
+  async createSection(user: UserPayload, projectId: string, payload: SectionDto) {
     const result = await this.projectsService.createSection(user, projectId, payload);
     await this.invalidateProjectLists();
     return result;
   }
 
-  async updateSection(user: RequestUser, projectId: string, sectionId: string, payload: SectionDto) {
+  async updateSection(user: UserPayload, projectId: string, sectionId: string, payload: SectionDto) {
     const result = await this.projectsService.updateSection(user, projectId, sectionId, payload);
     await this.invalidateProjectLists();
     return result;
   }
 
-  async deleteSection(user: RequestUser, projectId: string, sectionId: string) {
+  async deleteSection(user: UserPayload, projectId: string, sectionId: string) {
     const result = await this.projectsService.deleteSection(user, projectId, sectionId);
     await this.invalidateProjectLists();
     return result;
   }
 
-  async createLesson(user: RequestUser, projectId: string, sectionId: string, payload: LessonDto) {
+  async createLesson(user: UserPayload, projectId: string, sectionId: string, payload: LessonDto) {
     const result = await this.projectsService.createLesson(user, projectId, sectionId, payload);
     await this.invalidateProjectLists();
     return result;
   }
 
-  async updateLesson(user: RequestUser, projectId: string, sectionId: string, lessonId: string, payload: LessonDto) {
+  async updateLesson(user: UserPayload, projectId: string, sectionId: string, lessonId: string, payload: LessonDto) {
     const result = await this.projectsService.updateLesson(user, projectId, sectionId, lessonId, payload);
     await this.invalidateProjectLists();
     return result;
   }
 
-  async deleteLesson(user: RequestUser, projectId: string, sectionId: string, lessonId: string) {
+  async deleteLesson(user: UserPayload, projectId: string, sectionId: string, lessonId: string) {
     const result = await this.projectsService.deleteLesson(user, projectId, sectionId, lessonId);
     await this.invalidateProjectLists();
     return result;
   }
 
-  async createMediaObject(user: RequestUser, payload: MediaObjectPayloadDto) {
+  async createMediaObject(user: UserPayload, payload: MediaObjectPayloadDto) {
     const result = await this.projectsService.createMediaObject(user, payload);
     await this.invalidateProjectLists();
     return result;

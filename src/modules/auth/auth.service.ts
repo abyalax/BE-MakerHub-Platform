@@ -25,10 +25,16 @@ export class AuthService {
     if (userExist) throw new BadRequestException('Email already exist');
 
     const hashedPassword = await bcrypt.hash(signUpDto.password, 10);
-    const user = await this.userService.create({
+    let user = await this.userService.create({
       ...signUpDto,
       password: hashedPassword,
     });
+
+    if (signUpDto.role) {
+      const roleId = signUpDto.role === 'mentor' ? 2 : 3;
+      user = await this.userService.assignRoles(user.id, [roleId]);
+    }
+
     return plainToInstance(UserDto, user, {
       excludeExtraneousValues: true,
     });
@@ -46,12 +52,14 @@ export class AuthService {
     });
 
     const permissions = this.userService.getPermissionKeysFromUser(userEntity);
+    const roles = this.userService.getRolesFromUser(userEntity);
 
     const payload: UserPayload = {
       name: user.name,
       email: user.email,
       id: user.id,
       permissions,
+      roles,
     };
 
     const [access_token, refresh_token] = await Promise.all([

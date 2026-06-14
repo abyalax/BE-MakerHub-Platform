@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-return */
 import { Test, TestingModule } from '@nestjs/testing';
 import { QueueHealthIndicator } from './queue.health';
 import { QueueService } from './queue.service';

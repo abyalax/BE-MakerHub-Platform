@@ -53,7 +53,7 @@ export class ProjectSectionDto {
 
 @Exclude()
 export class ProjectDto {
-  @Expose() Id?: string;
+  @Expose() id?: string;
   @Expose() title: string;
   @Expose() slug: string;
   @Expose() summary?: string | null;
@@ -69,6 +69,11 @@ export class ProjectDto {
   @Expose() createdAt: string;
   @Expose() updatedAt: string;
   @Expose() accessLocked: boolean;
+  @Expose() coverUrl?: string;
+  @Expose() hasLearning: boolean;
+  @Expose() learningSlug?: string;
+  @Expose() learningCategorySlug?: string;
+  @Expose() learningTitle?: string;
   @Expose() @Type(() => CategoryDto) category?: CategoryDto | null;
   @Expose() @Type(() => MentorSummaryDto) mentor: MentorSummaryDto;
   @Expose() @Type(() => MediaObjectDto) coverAsset?: MediaObjectDto | null;

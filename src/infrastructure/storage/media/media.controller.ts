@@ -1,13 +1,32 @@
-import { Controller, Post, Patch, Param, Body, HttpCode, HttpStatus, NotFoundException, BadRequestException, Inject, Get } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Patch,
+  Param,
+  Body,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
+  BadRequestException,
+  Inject,
+  Get,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { Request } from 'express';
 import { Repository } from 'typeorm';
 import { REPOSITORY } from '~/common/constants/database';
+import { JwtGuard } from '~/common/guards/jwt.guard';
 import { MediaObject } from '../entitiy/media-objects.entity';
 import { StorageService } from '../storage.service';
 import { ConfigService, CONFIG_SERVICE } from '~/infrastructure/config/config.provider';
 import { TResponse } from '~/common/types/response';
 import { PresignedUrlDto, EAccessType } from '../dto/presigned-url.dto';
 import { PinoLogger } from 'nestjs-pino';
+import { AssetKind, AssetVisibility } from '~/modules/projects/project.enums';
 
+type RequestUser = { id: string };
+type RequestWithUser = Request & { user?: RequestUser };
 export interface PresignedUrlResponse {
   url: string;
   mediaId: string;
@@ -59,15 +78,18 @@ export class MediaController {
    * @returns Presigned URL and media ID
    */
   @Post('presigned')
+  @UseGuards(JwtGuard)
   @HttpCode(HttpStatus.CREATED)
-  async getPresignedUrl(@Body() request: PresignedUrlDto): Promise<TResponse<PresignedUrlResponse>> {
-    const { filename, mimeType, size, bucket = this.defaultBucket, accessType = EAccessType.PRIVATE } = request;
+  async getPresignedUrl(@Req() req: RequestWithUser, @Body() request: PresignedUrlDto): Promise<TResponse<PresignedUrlResponse>> {
+    const { filename, mimeType, size, bucket = this.defaultBucket, accessType = EAccessType.PRIVATE, assetKind = AssetKind.IMAGE } = request;
 
     // Validate input
     if (!filename || !mimeType) throw new BadRequestException('filename and mimeType are required');
+    if (!req.user?.id) throw new BadRequestException('authenticated user is required');
 
     // Determine target bucket based on access type
     const targetBucket = accessType === EAccessType.PUBLIC ? this.publicBucket : bucket;
+    const visibility = accessType === EAccessType.PUBLIC ? AssetVisibility.PUBLIC : AssetVisibility.PRIVATE;
 
     // Generate unique object key
     const timestamp = Date.now();
@@ -78,13 +100,15 @@ export class MediaController {
     // Create media record in database
     try {
       const media = await this.mediaRepository.save({
+        ownerId: req.user.id,
         bucket: targetBucket,
         objectKey,
+        originalFileName: filename,
         mimeType,
         size: size || 0,
         originalName: filename,
-        uploadedBy: 'system',
-        accessType,
+        assetKind,
+        visibility,
       });
 
       // Generate presigned PUT URL
@@ -140,6 +164,7 @@ export class MediaController {
       // Update media record with actual file info
       media.size = actualSize || metadata.size;
       if (metadata.contentType) media.mimeType = metadata.contentType;
+      media.publicUrl = this.buildUrl(media);
 
       // Save updated media record
       await this.mediaRepository.save(media);

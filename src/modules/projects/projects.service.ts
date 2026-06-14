@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import { paginate, PaginateQuery } from 'nestjs-paginate';
 import type { DeepPartial, FindOptionsWhere, Repository, SelectQueryBuilder } from 'typeorm';
 import { REPOSITORY } from '~/common/constants/database';
@@ -14,37 +15,35 @@ import { MediaObject } from '~/infrastructure/storage/entitiy/media-objects.enti
 import { ProjectLesson } from './entities/project-lesson';
 import { ProjectSection } from './entities/project-section';
 import { UrlGenerationService } from '~/infrastructure/storage/url-generation.service';
-import { ProjectListDto } from './dto/project-response.dto';
 import { Pagination } from '~/common/utils/pagination.utils';
-import { DatabaseUtils } from '~/common/utils/database.utils';
+import { DatabaseUtils } from '~/infrastructure/database/database.utils';
 import { User } from '../users/entities/user.entity';
 import { ProjectRepository } from './projects.repository';
+import { CategoryDto, ProjectDto } from './dto/project.dto';
+import { ClassProject } from '../learning/entities/class-project.entity';
+import { URLink } from '~/common/utils/url.utils';
+import { UserUtil } from '../users/user.util';
+import { MentorProfile } from '../mentors/entities/mentor-profile.entity';
+import { Markdown, TiptapNode, TOCItem } from '~/common/utils/markdown.utils';
+import '~/common/types/global';
+import { UserPayload } from '~/common/types/global';
+import { CATEGORY_PAGINATION_CONFIG } from './category-pagination.config';
+import { QueryCategoryProjectDto } from './dto/query-category-project.dto';
 
-export type RequestRole = { id: string; name: string };
-export type RequestUser = { id: string; name: string; email: string; roles?: RequestRole[] };
 type ModeratableProjectStatus = ContentStatus.PUBLISHED | ContentStatus.ARCHIVED | ContentStatus.REJECTED;
-type TiptapNode = {
-  type?: string;
-  attrs?: Record<string, unknown>;
-  content?: TiptapNode[];
-  text?: string;
-};
-type TocItem = {
-  id: string;
-  title: string;
-  level: number;
-};
-type MentorProfileRecord = {
-  id: string;
-  userId: string;
-  headline?: string | null;
-  bio?: string | null;
-  expertise?: string | null;
-  websiteUrl?: string | null;
-  isActive: boolean;
-  user?: { id: string; name: string; email: string };
-  projects?: Project[];
-  _count?: { projects: number };
+
+const normalizeObjectives = (objectives?: string[] | null): string[] => {
+  const seen = new Set<string>();
+
+  return (objectives ?? [])
+    .map((objective) => objective.trim())
+    .filter((objective) => {
+      if (!objective) return false;
+      const key = objective.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 };
 
 const projectRelations = {
@@ -52,53 +51,6 @@ const projectRelations = {
   mentor: { user: true },
   coverAsset: true,
   sections: { lessons: { videoAsset: true, assets: true } },
-};
-
-const toSlug = (value: string): string =>
-  value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 240) || 'project';
-
-const hasRole = (user: RequestUser | undefined, roleName: string): boolean => user?.roles?.some((role) => role.name === roleName) ?? false;
-
-const getNodeText = (node: TiptapNode): string => {
-  if (typeof node.text === 'string') return node.text;
-  return node.content?.map(getNodeText).join('') ?? '';
-};
-
-const toTocId = (value: string): string =>
-  value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'section';
-
-const buildToc = (contentJson?: TiptapNode): TocItem[] => {
-  if (!contentJson) return [];
-
-  const usedIds = new Map<string, number>();
-  const toc: TocItem[] = [];
-
-  const visit = (node: TiptapNode): void => {
-    if (node.type === 'heading') {
-      const title = getNodeText(node).trim();
-      const level = typeof node.attrs?.level === 'number' ? node.attrs.level : 1;
-      if (title) {
-        const baseId = toTocId(title);
-        const nextCount = (usedIds.get(baseId) ?? 0) + 1;
-        usedIds.set(baseId, nextCount);
-        toc.push({ id: nextCount === 1 ? baseId : `${baseId}-${nextCount}`, title, level });
-      }
-    }
-
-    node.content?.forEach(visit);
-  };
-
-  visit(contentJson);
-  return toc;
 };
 
 @Injectable()
@@ -116,15 +68,37 @@ export class ProjectsService {
     @Inject(REPOSITORY.PROJECT_LESSON)
     private readonly lessonRepository: Repository<ProjectLesson>,
 
+    @Inject(REPOSITORY.CLASS_PROJECT)
+    private readonly classProjectRepository: Repository<ClassProject>,
+
     @Inject(REPOSITORY.MENTOR_PROFILE)
-    private readonly mentorRepository: Repository<MentorProfileRecord>,
+    private readonly mentorRepository: Repository<MentorProfile>,
 
     private readonly projectRepository: ProjectRepository,
     private readonly urlGenerationService: UrlGenerationService,
   ) {}
 
-  async listCategories(): Promise<Category[]> {
-    return this.categoryRepository.find({ order: { name: 'ASC' } });
+  async listCategories(query: QueryCategoryProjectDto) {
+    const sortBy: [string, string][] = query.sort_by && query.sort_order ? [[query.sort_by, query.sort_order]] : [['updatedAt', 'DESC']];
+    const mappedQuery: PaginateQuery = {
+      page: query.page,
+      limit: query.limit,
+      search: query.search,
+      sortBy,
+      path: '',
+    };
+
+    const paginatedCategories = await paginate(mappedQuery, this.categoryRepository, CATEGORY_PAGINATION_CONFIG);
+
+    const categories = plainToInstance(CategoryDto, paginatedCategories.data, {
+      excludeExtraneousValues: true,
+    });
+
+    return {
+      meta: paginatedCategories.meta,
+      links: paginatedCategories.links,
+      data: categories,
+    };
   }
 
   async listPublic(query: QueryProjectDto) {
@@ -142,9 +116,15 @@ export class ProjectsService {
     if (query.search) this.applySearch(qb, query.search);
 
     const [items, total] = await qb.getManyAndCount();
-    const data = items.map((p) => this.toProjectListDto(p));
+
+    const data = await this.withLearningMetadata(items.map((p) => this.normalizeProject(p)));
+
+    const plainItems = plainToInstance(ProjectDto, data, {
+      excludeExtraneousValues: true,
+    });
+
     return Pagination.toPaginated({
-      data,
+      data: plainItems,
       page,
       limit,
       total,
@@ -153,23 +133,25 @@ export class ProjectsService {
   }
 
   async listFeatured() {
-    return await this.publicProjectQuery()
+    const projects = await this.publicProjectQuery()
       .andWhere('lesson.id IS NOT NULL')
       .orderBy('project.publishedAt', 'DESC', 'NULLS LAST')
       .addOrderBy('project.createdAt', 'DESC')
       .take(6)
       .getMany();
+    return await this.withLearningMetadata(projects.map((project) => this.normalizeProject(project)));
   }
 
   async getPublicBySlug(slug: string) {
     const project = await this.projectRepository.publicProjectDetailQuery().andWhere('project.slug = :slug', { slug }).getOne();
     if (!project) throw new NotFoundException('Project not found');
-    return this.toProjectListDto(project);
+    const [projectWithLearning] = await this.withLearningMetadata([this.normalizeProject(project)]);
+    return projectWithLearning;
   }
 
   async getPublicMentor(id: string) {
     const mentor = await this.mentorRepository.findOne({
-      where: { id, isActive: true } as FindOptionsWhere<MentorProfileRecord>,
+      where: { id, isActive: true } as FindOptionsWhere<MentorProfile>,
       relations: ['user', 'projects'],
     });
     if (!mentor) throw new NotFoundException('Mentor not found');
@@ -179,10 +161,10 @@ export class ProjectsService {
       relations: projectRelations,
       order: { publishedAt: 'DESC', createdAt: 'DESC' },
     });
-    return { ...mentor, projects };
+    return { ...mentor, projects: projects.map((project) => this.normalizeProject(project)) };
   }
 
-  async listMine(user: RequestUser, query: QueryProjectDto) {
+  async listMine(user: UserPayload, query: QueryProjectDto) {
     const mentor = await this.getMentorForUser(user);
     const page = Number(query.page) || 1;
     const limit = Number(query.limit) || 10;
@@ -195,10 +177,17 @@ export class ProjectsService {
       .orderBy('project.updatedAt', 'DESC');
 
     if (query.search) this.applySearch(qb, query.search);
+
     const [items, total] = await qb.getManyAndCount();
-    const data = items.map((p) => this.toProjectListDto(p));
+
+    const data = items.map((p) => this.normalizeProject(p));
+
+    const plainItems = plainToInstance(ProjectDto, data, {
+      excludeExtraneousValues: true,
+    });
+
     return Pagination.toPaginated({
-      data,
+      data: plainItems,
       page,
       limit,
       total,
@@ -206,26 +195,29 @@ export class ProjectsService {
     });
   }
 
-  async getMine(user: RequestUser, id: string) {
+  async getMine(user: UserPayload, id: string) {
     return await this.getOwnedProject(user, id);
   }
 
-  async createProject(user: RequestUser, payload: CreateProjectDto) {
+  async createProject(user: UserPayload, payload: CreateProjectDto) {
     const mentor = await this.getMentorForUser(user);
     if (!mentor.isActive) throw new ForbiddenException('Mentor account is suspended');
+
+    const imageSources = Markdown.collectImageSources(payload.contentJson);
+    const firstContentImage = await this.findFirstOwnedMediaBySources(user.id, imageSources);
 
     const project = {
       mentorId: mentor.id,
       authorId: user.id,
       categoryId: payload.categoryId ?? null,
-      coverAssetId: payload.coverAssetId ?? null,
+      coverAssetId: firstContentImage?.id ?? payload.coverAssetId ?? null,
       title: payload.title,
-      slug: await this.createUniqueSlug(payload.slug ?? payload.title),
+      slug: await this.createUniqueSlug(payload.title),
       summary: payload.summary ?? null,
       description: payload.description,
       contentJson: payload.contentJson ?? null,
-      tocJson: buildToc(payload.contentJson),
-      objectives: payload.objectives ?? [],
+      tocJson: this.generateToc(payload.contentJson, payload.description),
+      objectives: normalizeObjectives(payload.objectives),
       accessType: payload.accessType,
       status: ContentStatus.DRAFT,
       price: payload.price,
@@ -233,56 +225,77 @@ export class ProjectsService {
     } as DeepPartial<Project>;
 
     const saved = await this.projectRepository.save(project);
+    await this.attachContentImagesToProject(user.id, saved.id, imageSources);
     return await this.getProjectOrFail(saved.id);
   }
 
-  async updateProject(user: RequestUser, id: string, payload: UpdateProjectDto) {
+  async updateProject(user: UserPayload, id: string, payload: UpdateProjectDto) {
     const project = await this.getOwnedProject(user, id);
+    const contentJson = payload.contentJson ?? (project.contentJson as TiptapNode);
+    const imageSources = Markdown.collectImageSources(contentJson);
+    const firstContentImage = await this.findFirstOwnedMediaBySources(user.id, imageSources);
     const next = this.projectRepository.merge(project, {
       ...payload,
-      slug: payload.slug ? await this.createUniqueSlug(payload.slug, id) : project.slug,
       categoryId: payload.categoryId === undefined ? project.categoryId : payload.categoryId,
-      coverAssetId: payload.coverAssetId === undefined ? project.coverAssetId : payload.coverAssetId,
-      tocJson: payload.contentJson === undefined ? project.tocJson : buildToc(payload.contentJson),
+      coverAssetId: firstContentImage?.id ?? (payload.coverAssetId === undefined ? project.coverAssetId : payload.coverAssetId),
+      objectives: payload.objectives === undefined ? project.objectives : normalizeObjectives(payload.objectives),
+      tocJson:
+        payload.contentJson === undefined && payload.description === undefined
+          ? project.tocJson
+          : this.generateToc(payload.contentJson, payload.description),
     });
 
     await this.projectRepository.save(next);
+    await this.attachContentImagesToProject(user.id, id, imageSources);
     return await this.getProjectOrFail(id);
   }
 
-  async publishProject(user: RequestUser, id: string) {
+  async publishProject(user: UserPayload, id: string) {
     const project = await this.getOwnedProject(user, id);
     if (!project.title || !project.description) throw new BadRequestException('Project is missing required publication fields');
     await this.projectRepository.update(id, { status: ContentStatus.PUBLISHED, publishedAt: new Date() });
     return await this.getProjectOrFail(id);
   }
 
-  async archiveProject(user: RequestUser, id: string) {
+  async archiveProject(user: UserPayload, id: string) {
     await this.getOwnedProject(user, id);
     await this.projectRepository.update(id, { status: ContentStatus.ARCHIVED });
     return await this.getProjectOrFail(id);
   }
 
-  async createSection(user: RequestUser, projectId: string, payload: SectionDto) {
+  async unpublishProject(user: UserPayload, id: string) {
+    await this.getOwnedProject(user, id);
+    await this.projectRepository.update(id, { status: ContentStatus.DRAFT, publishedAt: null });
+    return await this.getProjectOrFail(id);
+  }
+
+  async deleteProject(user: UserPayload, id: string) {
+    await this.getOwnedProject(user, id);
+    const result = await this.projectRepository.delete(id);
+    if (!result.affected) throw new NotFoundException('Project not found');
+    return true;
+  }
+
+  async createSection(user: UserPayload, projectId: string, payload: SectionDto) {
     await this.getOwnedProject(user, projectId);
     return this.sectionRepository.save(this.sectionRepository.create({ projectId, title: payload.title, sortOrder: payload.sortOrder ?? 0 }));
   }
 
-  async updateSection(user: RequestUser, projectId: string, sectionId: string, payload: SectionDto) {
+  async updateSection(user: UserPayload, projectId: string, sectionId: string, payload: SectionDto) {
     await this.getOwnedProject(user, projectId);
     await this.assertSectionInProject(projectId, sectionId);
     await this.sectionRepository.update(sectionId, payload);
     return this.sectionRepository.findOneByOrFail({ id: sectionId });
   }
 
-  async deleteSection(user: RequestUser, projectId: string, sectionId: string) {
+  async deleteSection(user: UserPayload, projectId: string, sectionId: string) {
     await this.getOwnedProject(user, projectId);
     await this.assertSectionInProject(projectId, sectionId);
     await this.sectionRepository.delete(sectionId);
     return true;
   }
 
-  async createLesson(user: RequestUser, projectId: string, sectionId: string, payload: LessonDto) {
+  async createLesson(user: UserPayload, projectId: string, sectionId: string, payload: LessonDto) {
     await this.getOwnedProject(user, projectId);
     await this.assertSectionInProject(projectId, sectionId);
     return this.lessonRepository.save({
@@ -295,7 +308,7 @@ export class ProjectsService {
     } as DeepPartial<ProjectLesson>);
   }
 
-  async updateLesson(user: RequestUser, projectId: string, sectionId: string, lessonId: string, payload: LessonDto) {
+  async updateLesson(user: UserPayload, projectId: string, sectionId: string, lessonId: string, payload: LessonDto) {
     await this.getOwnedProject(user, projectId);
     await this.assertLessonInSection(sectionId, lessonId);
     await this.lessonRepository.update(lessonId, {
@@ -308,14 +321,14 @@ export class ProjectsService {
     return this.lessonRepository.findOneByOrFail({ id: lessonId });
   }
 
-  async deleteLesson(user: RequestUser, projectId: string, sectionId: string, lessonId: string) {
+  async deleteLesson(user: UserPayload, projectId: string, sectionId: string, lessonId: string) {
     await this.getOwnedProject(user, projectId);
     await this.assertLessonInSection(sectionId, lessonId);
     await this.lessonRepository.delete(lessonId);
     return true;
   }
 
-  async createMediaObject(user: RequestUser, payload: MediaObjectPayloadDto) {
+  async createMediaObject(user: UserPayload, payload: MediaObjectPayloadDto) {
     this.validateMediaPayload(payload);
     if (payload.projectId) await this.getOwnedProject(user, payload.projectId);
     return this.MediaObjectRepository.save({
@@ -378,7 +391,7 @@ export class ProjectsService {
 
   async setMentorStatus(id: string, payload: MentorStatusDto) {
     await this.mentorRepository.update(id, { isActive: payload.isActive });
-    const mentor = await this.mentorRepository.findOne({ where: { id } as FindOptionsWhere<MentorProfileRecord>, relations: ['user'] });
+    const mentor = await this.mentorRepository.findOne({ where: { id } as FindOptionsWhere<MentorProfile>, relations: ['user'] });
     if (!mentor) throw new NotFoundException('Mentor not found');
     return mentor;
   }
@@ -396,8 +409,7 @@ export class ProjectsService {
         'project.slug',
         'project.summary',
         'project.description',
-        'project.contentJson',
-        'project.tocJson',
+        'project.objectives',
         'project.accessType',
         'project.price',
         'project.currency',
@@ -422,10 +434,10 @@ export class ProjectsService {
       .andWhere('mentor.isActive = true');
   }
 
-  private async getMentorForUser(user: RequestUser): Promise<MentorProfileRecord> {
-    let mentor = await this.mentorRepository.findOne({ where: { userId: user.id } as FindOptionsWhere<MentorProfileRecord>, relations: ['user'] });
+  private async getMentorForUser(user: UserPayload): Promise<MentorProfile> {
+    let mentor = await this.mentorRepository.findOne({ where: { userId: user.id } as FindOptionsWhere<MentorProfile>, relations: ['user'] });
     if (!mentor) {
-      mentor = this.mentorRepository.create({ userId: user.id, headline: `${user.name} mentor`, isActive: true } as MentorProfileRecord);
+      mentor = this.mentorRepository.create({ userId: user.id, headline: `${user.name} mentor`, isActive: true } as MentorProfile);
       mentor = await this.mentorRepository.save(mentor);
     }
     return mentor;
@@ -437,7 +449,7 @@ export class ProjectsService {
 
     const projectDocument = DatabaseUtils.toTsVector<Project>(['title', 'summary', 'description'], 'project');
     const categoryDocument = DatabaseUtils.toTsVector<Category>(['name', 'slug', 'description'], 'category');
-    const mentorDocument = DatabaseUtils.toTsVector<MentorProfileRecord>(['headline', 'bio', 'expertise'], 'mentor');
+    const mentorDocument = DatabaseUtils.toTsVector<MentorProfile>(['headline', 'bio', 'expertise'], 'mentor');
     const mentorUserDocument = DatabaseUtils.toTsVector<User>(['name', 'email'], 'mentorUser');
     const tsQuery = `to_tsquery('simple'::regconfig, :searchQuery)`;
 
@@ -456,7 +468,7 @@ export class ProjectsService {
       OR project.mentor_id IN (
         SELECT m.id
         FROM mentor_profiles m
-        WHERE ${DatabaseUtils.toTsVector<MentorProfileRecord>(['headline', 'bio', 'expertise'], 'm')} @@ ${tsQuery}
+        WHERE ${DatabaseUtils.toTsVector<MentorProfile>(['headline', 'bio', 'expertise'], 'm')} @@ ${tsQuery}
       )
       OR project.mentor_id IN (
         SELECT m.id
@@ -482,16 +494,132 @@ export class ProjectsService {
       .orderBy('relevance', 'DESC');
   }
 
-  private async getOwnedProject(user: RequestUser, id: string): Promise<Project> {
+  private async getOwnedProject(user: UserPayload, id: string): Promise<Project> {
     const project = await this.getProjectOrFail(id);
-    if (project.authorId !== user.id && !hasRole(user, 'Admin')) throw new ForbiddenException('You can only manage your own projects');
+    const isAdmin = !UserUtil.hasRole(user, 'Admin');
+    if (project.authorId !== user.id && isAdmin) throw new ForbiddenException('You can only manage your own projects');
     return project;
   }
 
   private async getProjectOrFail(id: string): Promise<Project> {
     const project = await this.projectRepository.findOne({ where: { id }, relations: projectRelations });
     if (!project) throw new NotFoundException('Project not found');
-    return project;
+    return this.normalizeProject(project);
+  }
+
+  private generateToc(contentJson?: Record<string, unknown>, markdown?: string): TOCItem[] {
+    const jsonToc = Markdown.buildTOC(contentJson);
+    return jsonToc.length ? jsonToc : Markdown.buildMarkdownTOC(markdown);
+  }
+
+  private async findOwnedMediaBySources(ownerId: string, sources: string[]): Promise<MediaObject[]> {
+    const normalizedSources = new Set(sources.map((source) => URLink.normalizeMediaUrl(source)));
+    if (!normalizedSources.size) return [];
+
+    const mediaObjects = await this.MediaObjectRepository.find({ where: { ownerId } });
+
+    return mediaObjects.filter((media) => {
+      const candidates = [
+        media.publicUrl,
+        this.urlGenerationService.buildUrl(media),
+        this.urlGenerationService.buildUrlFromParts(media.bucket, media.objectKey),
+      ].filter((candidate): candidate is string => Boolean(candidate));
+
+      return candidates.some((candidate) => normalizedSources.has(URLink.normalizeMediaUrl(candidate)));
+    });
+  }
+
+  private async findFirstOwnedMediaBySources(ownerId: string, sources: string[]): Promise<MediaObject | null> {
+    const mediaObjects = await this.findOwnedMediaBySources(ownerId, sources);
+    if (!mediaObjects.length) return null;
+
+    const byUrl = new Map<string, MediaObject>();
+    mediaObjects.forEach((media) => {
+      byUrl.set(URLink.normalizeMediaUrl(this.urlGenerationService.buildUrl(media)), media);
+      if (media.publicUrl) byUrl.set(URLink.normalizeMediaUrl(media.publicUrl), media);
+    });
+
+    for (const source of sources) {
+      const media = byUrl.get(URLink.normalizeMediaUrl(source));
+      if (media) return media;
+    }
+
+    return mediaObjects[0];
+  }
+
+  private async attachContentImagesToProject(ownerId: string, projectId: string, sources: string[]): Promise<void> {
+    const mediaObjects = await this.findOwnedMediaBySources(ownerId, sources);
+    if (!mediaObjects.length) return;
+
+    await this.MediaObjectRepository.update(
+      mediaObjects.map((media) => media.id),
+      { projectId },
+    );
+  }
+
+  private normalizeProject<T extends Project>(project: T): T & { coverUrl: string | null; toc: TOCItem[]; mentor: unknown } {
+    const coverUrl = project.coverAsset ? this.urlGenerationService.buildUrl(project.coverAsset) : null;
+    const toc = Array.isArray(project.tocJson) ? (project.tocJson as TOCItem[]) : [];
+    const mentor = project.mentor
+      ? {
+          ...project.mentor,
+          name: project.mentor.user?.name,
+          email: project.mentor.user?.email,
+        }
+      : project.mentor;
+
+    return {
+      ...project,
+      coverUrl,
+      toc,
+      mentor,
+    };
+  }
+
+  private async withLearningMetadata<T extends Project>(
+    projects: T[],
+  ): Promise<
+    Array<
+      T & {
+        hasLearning: boolean;
+        learningSlug?: string;
+        learningCategorySlug?: string;
+        learningTitle?: string;
+      }
+    >
+  > {
+    const projectIds = projects.map((project) => project.id);
+    if (!projectIds.length) {
+      return projects.map((project) => ({ ...project, hasLearning: false }));
+    }
+
+    const classProjects = await this.classProjectRepository
+      .createQueryBuilder('classProject')
+      .leftJoinAndSelect('classProject.class', 'learning')
+      .leftJoinAndSelect('learning.category', 'learningCategory')
+      .where('classProject.projectId IN (:...projectIds)', { projectIds })
+      .andWhere('learning.status = :status', { status: ContentStatus.PUBLISHED })
+      .orderBy('learning.publishedAt', 'DESC', 'NULLS LAST')
+      .addOrderBy('learning.createdAt', 'DESC')
+      .getMany();
+
+    const latestByProjectId = new Map<string, ClassProject>();
+    for (const classProject of classProjects) {
+      if (!latestByProjectId.has(classProject.projectId)) latestByProjectId.set(classProject.projectId, classProject);
+    }
+
+    return projects.map((project) => {
+      const classProject = latestByProjectId.get(project.id);
+      const learning = classProject?.class;
+
+      return {
+        ...project,
+        hasLearning: Boolean(learning),
+        learningSlug: learning?.slug,
+        learningCategorySlug: learning?.category?.slug,
+        learningTitle: learning?.title,
+      };
+    });
   }
 
   private async assertSectionInProject(projectId: string, sectionId: string): Promise<void> {
@@ -505,7 +633,7 @@ export class ProjectsService {
   }
 
   private async createUniqueSlug(source: string, ignoreProjectId?: string): Promise<string> {
-    const base = toSlug(source);
+    const base = URLink.toSlug(source);
     let slug = base;
     let suffix = 2;
 
@@ -530,39 +658,5 @@ export class ProjectsService {
       payload.assetKind === AssetKind.EBOOK ||
       payload.assetKind === AssetKind.RESOURCE;
     if (!valid) throw new BadRequestException('Media type is not valid for the selected asset kind');
-  }
-
-  private toProjectListDto(project: Project): ProjectListDto {
-    return {
-      id: project.id,
-      title: project.title,
-      slug: project.slug,
-      summary: project.summary,
-      description: project.description,
-      contentJson: (project.contentJson as Record<string, unknown> | null | undefined) ?? null,
-      tocJson: (project.tocJson as Record<string, unknown>[] | null | undefined) ?? null,
-      accessType: project.accessType,
-      price: project.price,
-      currency: project.currency,
-      publishedAt: project.publishedAt,
-
-      coverUrl: project.coverAsset ? this.urlGenerationService.buildUrl(project.coverAsset) : null,
-
-      category: project.category
-        ? {
-            id: project.category.id,
-            name: project.category.name,
-            slug: project.category.slug,
-          }
-        : null,
-
-      mentor: project.mentor
-        ? {
-            id: project.mentor.id,
-            name: project.mentor.user?.name ?? '',
-            headline: project.mentor.headline,
-          }
-        : null,
-    };
   }
 }

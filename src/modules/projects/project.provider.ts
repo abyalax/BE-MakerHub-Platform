@@ -12,6 +12,7 @@ import { ProjectsCacheService } from './projects-cache.service';
 import { ProjectsService } from './projects.service';
 import { MediaObject } from '~/infrastructure/storage/entitiy/media-objects.entity';
 import { CompletionCriteria } from '../learning/entities/completion-criteria.entity';
+import { ClassProject } from '../learning/entities/class-project.entity';
 import { ProjectAssignment } from './entities/project-assignment';
 import { ProjectLesson } from './entities/project-lesson';
 import { ProjectSection } from './entities/project-section';
@@ -52,6 +53,11 @@ export const projectProvider: Provider[] = [
   {
     provide: REPOSITORY.COMPLETION_CRITERIA,
     useFactory: (dataSource: DataSource) => dataSource.getRepository(CompletionCriteria),
+    inject: [PostgreeConnection.provide],
+  },
+  {
+    provide: REPOSITORY.CLASS_PROJECT,
+    useFactory: (dataSource: DataSource) => dataSource.getRepository(ClassProject),
     inject: [PostgreeConnection.provide],
   },
   {

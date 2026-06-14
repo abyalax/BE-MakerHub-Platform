@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
 import { faker } from '@faker-js/faker';
 import { HttpStatus, INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -65,7 +67,7 @@ describe('Module Authentication', () => {
     expect(Array.isArray(data.roles)).toBe(true);
     expect(data.roles.length).toBeGreaterThan(0);
 
-    data.roles.forEach((role: { Id?: string;; name: string; permissions: Array<{ Id?: string;; key: string; name: string }> }) => {
+    data.roles.forEach((role: { Id?: string; name: string; permissions: Array<{ Id?: string; key: string; name: string }> }) => {
       expect(role).toHaveProperty('id');
       expect(role).toHaveProperty('name');
       expect(role).toHaveProperty('permissions');

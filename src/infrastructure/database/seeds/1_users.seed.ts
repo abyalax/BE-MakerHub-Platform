@@ -6,10 +6,7 @@ import { Role } from '~/modules/role-permissions/entities/role.entity';
 import { RolePermission } from '~/modules/role-permissions/entities/role-permissions.entity';
 import { User } from '~/modules/users/entities/user.entity';
 
-import { mockPermissions } from '../mock/permission.mock';
-import { mockRoles } from '../mock/role.mock';
-import { mockRolePermissions } from '../mock/role-permission.mock';
-import { mockUser } from '../mock/user.mock';
+import * as mock from '../mock';
 
 export default class UserSeeder implements Seeder {
   track = true;
@@ -19,18 +16,18 @@ export default class UserSeeder implements Seeder {
     const permRepo = dataSource.getRepository(Permission);
     const rolePermissionRepo = dataSource.getRepository(RolePermission);
 
-    const { userRoles, users } = mockUser();
+    const { userRoles, users } = mock.mockUser();
 
     await userRepo.insert(users);
     console.log('✅ Seeded: users successfully');
 
-    await roleRepo.insert(mockRoles);
+    await roleRepo.insert(mock.mockRoles);
     console.log('✅ Seeded: roles successfully');
 
-    await permRepo.insert(mockPermissions);
+    await permRepo.insert(mock.mockPermissions);
     console.log('✅ Seeded: permissions successfully');
 
-    const rolePermissionsData = mockRolePermissions.map((rp) => ({
+    const rolePermissionsData = mock.mockRolePermissions.map((rp) => ({
       idRole: rp.id_role,
       idPermission: rp.id_permission,
     }));

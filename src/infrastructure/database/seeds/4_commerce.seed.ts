@@ -4,7 +4,7 @@ import { SubscriptionPlan } from '~/modules/subscriptions/entities/subscription-
 import { Order } from '~/modules/orders/entities/order.entity';
 import { Payment } from '~/modules/payments/entities/payment.entity';
 import { Subscription } from '~/modules/subscriptions/entities/subscription.entity';
-import * as mock from '../mock/commerce.mock';
+import * as mock from '../mock';
 
 export class CommerceSeeder implements Seeder {
   track = true;

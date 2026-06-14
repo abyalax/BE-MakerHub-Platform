@@ -11,7 +11,7 @@
     "dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "eslint \"src/**/*.{ts,tsx,js,mjs,cjs}\" \"test/**/*.{ts,tsx,js,mjs,cjs}\" \"*.{ts,js,mjs,cjs}\" --fix --cache",
+    "lint": "eslint \"src/**/*.{ts,tsx,js}\" \"test/**/*.{ts,tsx,js}\" \"*.{ts,js}\" --fix --cache",
     "format": "prettier --write . ",
     "test": "jest --config ./test/jest-spec.config.ts --detectOpenHandles",
     "test:watch": "jest --config ./test/jest-spec.config.ts --watch --detectOpenHandles",

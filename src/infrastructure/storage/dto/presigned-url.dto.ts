@@ -1,5 +1,6 @@
 import { Exclude, Expose } from 'class-transformer';
 import { IsString, IsOptional, IsNumber, IsEnum } from 'class-validator';
+import { AssetKind } from '~/modules/projects/project.enums';
 
 export enum EAccessType {
   PUBLIC = 'public',
@@ -30,4 +31,9 @@ export class PresignedUrlDto {
   @IsOptional()
   @IsEnum(EAccessType)
   accessType?: EAccessType = EAccessType.PRIVATE;
+
+  @Expose()
+  @IsOptional()
+  @IsEnum(AssetKind)
+  assetKind?: AssetKind = AssetKind.IMAGE;
 }

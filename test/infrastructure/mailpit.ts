@@ -66,7 +66,7 @@ export interface MailpitMessageDetail extends MailpitMessage {
       ContentID: string;
       FileName: string;
       ContentLength: number;
-      PartId?: string;;
+      PartId?: string;
       Headers: Record<string, string>;
     }>;
   };
@@ -77,7 +77,7 @@ export interface MailpitMessageDetail extends MailpitMessage {
     ContentType: string;
     FileName: string;
     ContentLength: number;
-    PartId?: string;;
+    PartId?: string;
     ContentID: string;
   }>;
 }
@@ -142,7 +142,7 @@ export class MailpitHelper {
   /**
    * Download message attachment
    */
-  async getAttachment(messageId: string, partId?: string;): Promise<Buffer> {
+  async getAttachment(messageId: string, partId?: string): Promise<Buffer> {
     try {
       const response = await this.client.get(`/message/${messageId}/part/${partId}`, {
         responseType: 'arraybuffer',
