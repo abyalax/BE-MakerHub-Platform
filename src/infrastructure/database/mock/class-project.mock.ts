@@ -1,7 +1,6 @@
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { ClassProject } from '~/modules/learning/entities/class-project.entity';
 import { E2E_LEARNING_CLASS_ID } from '../const/shared-data';
-import { e2eLearningProjectIds } from './project.mock';
 
 // Highly coupled structural association linking classes to practical projects
 export const mockClassProjects: QueryDeepPartialEntity<ClassProject>[] = [
@@ -124,9 +123,31 @@ export const mockClassProjects: QueryDeepPartialEntity<ClassProject>[] = [
     projectId: '550e8400-e29b-41d4-a716-446655440330', // Item 30 (Position 1)
     sortOrder: 1,
   },
-  ...e2eLearningProjectIds.map((projectId, index) => ({
+
+  // E2E Clas Project
+  {
     classId: E2E_LEARNING_CLASS_ID,
-    projectId,
-    sortOrder: index + 1,
-  })),
+    projectId: '550e8400-e29b-41d4-a716-44665544e101', // Item 31 (Position 1)
+    sortOrder: 1,
+  },
+  {
+    classId: E2E_LEARNING_CLASS_ID,
+    projectId: '550e8400-e29b-41d4-a716-44665544e102', // Item 31 (Position 1)
+    sortOrder: 2,
+  },
+  {
+    classId: E2E_LEARNING_CLASS_ID,
+    projectId: '550e8400-e29b-41d4-a716-44665544e103', // Item 31 (Position 1)
+    sortOrder: 3,
+  },
+  {
+    classId: E2E_LEARNING_CLASS_ID,
+    projectId: '550e8400-e29b-41d4-a716-44665544e104', // Item 31 (Position 1)
+    sortOrder: 4,
+  },
+  {
+    classId: E2E_LEARNING_CLASS_ID,
+    projectId: '550e8400-e29b-41d4-a716-44665544e105', // Item 31 (Position 1)
+    sortOrder: 5,
+  },
 ];

@@ -49,115 +49,81 @@ const createProjectScope = (sections: ProjectContentSection[]) => ({
   objectives: createProjectObjectives(sections),
 });
 
-const e2eProjectIds = [
-  '550e8400-e29b-41d4-a716-44665544e101',
-  '550e8400-e29b-41d4-a716-44665544e102',
-  '550e8400-e29b-41d4-a716-44665544e103',
-  '550e8400-e29b-41d4-a716-44665544e104',
-  '550e8400-e29b-41d4-a716-44665544e105',
-] as const;
-
-const e2eSectionIds = [
-  '550e8400-e29b-41d4-a716-44665544e201',
-  '550e8400-e29b-41d4-a716-44665544e202',
-  '550e8400-e29b-41d4-a716-44665544e203',
-  '550e8400-e29b-41d4-a716-44665544e204',
-  '550e8400-e29b-41d4-a716-44665544e205',
-] as const;
-
-const e2eLessonIds = [
-  '550e8400-e29b-41d4-a716-44665544e301',
-  '550e8400-e29b-41d4-a716-44665544e302',
-  '550e8400-e29b-41d4-a716-44665544e303',
-  '550e8400-e29b-41d4-a716-44665544e304',
-  '550e8400-e29b-41d4-a716-44665544e305',
-] as const;
-
-const e2eProjectBlueprints = [
+export const mockProjectSections: QueryDeepPartialEntity<ProjectSection>[] = [
   {
-    title: 'Project 1: Product Foundation API',
-    slug: 'e2e-product-foundation-api',
-    description: 'Build the first backend boundary with authentication, domain models, and health checks.',
-    section: 'Foundation',
-    lesson: 'Design the API contract',
-    body: 'Define the product scope, model the main REST contract, and prepare the first authenticated endpoint for the learning journey.',
-    objectives: [
-      'Model the product API contract before implementation.',
-      'Prepare the first authenticated backend endpoint.',
-      'Validate the foundation against the full classroom flow.',
-    ],
+    id: '550e8400-e29b-41d4-a716-44665544e201',
+    projectId: '550e8400-e29b-41d4-a716-44665544e101',
+    title: 'Product Foundation API',
+    sortOrder: 1,
   },
   {
-    title: 'Project 2: Persistence and Query Layer',
-    slug: 'e2e-persistence-query-layer',
-    description: 'Connect durable storage and implement reliable query patterns for classroom data.',
-    section: 'Persistence',
-    lesson: 'Implement repository-backed data access',
-    body: 'Create relational records, validate query boundaries, and keep read paths deterministic for the next frontend integration.',
-    objectives: [
-      'Create durable relational records for classroom data.',
-      'Implement deterministic repository-backed query paths.',
-      'Prepare persistence contracts for frontend integration.',
-    ],
+    id: '550e8400-e29b-41d4-a716-44665544e202',
+    projectId: '550e8400-e29b-41d4-a716-44665544e102',
+    title: 'Persistence and Query Layer',
+    sortOrder: 2,
   },
   {
-    title: 'Project 3: Frontend Learning Shell',
-    slug: 'e2e-frontend-learning-shell',
-    description: 'Slice the learner-facing UI with a classroom shell, navigation, and content panel.',
-    section: 'Frontend',
-    lesson: 'Slice the learning player',
-    body: 'Build the classroom panel, lesson content area, and responsive navigation while keeping API state isolated.',
-    objectives: [
-      'Slice the classroom shell around real API state.',
-      'Build responsive lesson navigation and content panels.',
-      'Keep learner UI state isolated from backend integration details.',
-    ],
+    id: '550e8400-e29b-41d4-a716-44665544e203',
+    projectId: '550e8400-e29b-41d4-a716-44665544e103',
+    title: 'Frontend Learning Shell',
+    sortOrder: 3,
   },
   {
-    title: 'Project 4: Progress Automation',
-    slug: 'e2e-progress-automation',
-    description: 'Persist lesson status changes and recalculate project and class progress.',
-    section: 'Progress',
-    lesson: 'Autosave learning progress',
-    body: 'Wire lesson-open and lesson-complete events into progress mutations so learners can resume without manual save actions.',
-    objectives: [
-      'Persist lesson open and completion events.',
-      'Recalculate project and class progress after progress mutations.',
-      'Support resume behavior without manual save actions.',
-    ],
+    id: '550e8400-e29b-41d4-a716-44665544e204',
+    projectId: '550e8400-e29b-41d4-a716-44665544e104',
+    title: 'Progress Automation',
+    sortOrder: 4,
   },
   {
-    title: 'Project 5: Release Readiness',
-    slug: 'e2e-release-readiness',
-    description: 'Finalize the end-to-end flow with verification, failure states, and release checks.',
-    section: 'Release',
-    lesson: 'Validate the full learning journey',
-    body: 'Run the complete classroom flow, verify empty-state behavior, and confirm the class can be used by frontend tests.',
-    objectives: [
-      'Verify the complete classroom journey end to end.',
-      'Handle no-lesson and empty-state failure modes.',
-      'Prepare the seeded class for repeatable frontend testing.',
-    ],
+    id: '550e8400-e29b-41d4-a716-44665544e205',
+    projectId: '550e8400-e29b-41d4-a716-44665544e105',
+    title: 'Release Readiness',
+    sortOrder: 5,
   },
-] as const;
+];
 
-export const e2eLearningProjectIds = e2eProjectIds;
-
-export const mockProjectSections: QueryDeepPartialEntity<ProjectSection>[] = e2eProjectBlueprints.map((project, index) => ({
-  id: e2eSectionIds[index],
-  projectId: e2eProjectIds[index],
-  title: project.section,
-  sortOrder: 1,
-}));
-
-export const mockProjectLessons: QueryDeepPartialEntity<ProjectLesson>[] = e2eProjectBlueprints.map((project, index) => ({
-  id: e2eLessonIds[index],
-  sectionId: e2eSectionIds[index],
-  title: project.lesson,
-  content: project.body,
-  isPreview: index === 0,
-  sortOrder: 1,
-}));
+export const mockProjectLessons: QueryDeepPartialEntity<ProjectLesson>[] = [
+  {
+    id: '550e8400-e29b-41d4-a716-44665544e301',
+    sectionId: '550e8400-e29b-41d4-a716-44665544e201',
+    title: 'Product Foundation API',
+    content: 'Content Product Foundation API',
+    isPreview: true,
+    sortOrder: 1,
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-44665544e302',
+    sectionId: '550e8400-e29b-41d4-a716-44665544e202',
+    title: 'Persistence and Query Layer',
+    content: 'Content Persistence and Query Layer',
+    isPreview: true,
+    sortOrder: 1,
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-44665544e303',
+    sectionId: '550e8400-e29b-41d4-a716-44665544e203',
+    title: 'Frontend Learning Shell',
+    content: 'Content Frontend Learning Shell',
+    isPreview: true,
+    sortOrder: 1,
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-44665544e304',
+    sectionId: '550e8400-e29b-41d4-a716-44665544e204',
+    title: 'Progress Automation',
+    content: 'Content Progress Automation',
+    isPreview: true,
+    sortOrder: 1,
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-44665544e305',
+    sectionId: '550e8400-e29b-41d4-a716-44665544e205',
+    title: 'Release Readiness',
+    content: 'Content Release Readiness',
+    isPreview: true,
+    sortOrder: 1,
+  },
+];
 
 export const mockProjects: QueryDeepPartialEntity<Project>[] = [
   // Programming Category (id: 1 -> "550e8400-e29b-41d4-a716-446655440301")
@@ -1325,22 +1291,321 @@ export const mockProjects: QueryDeepPartialEntity<Project>[] = [
     price: 80000.0,
     currency: 'IDR',
   },
-  // Item 31 => E2E data
-  ...e2eProjectBlueprints.map((project, index) => ({
-    id: e2eProjectIds[index],
+
+  // Item E2E
+  // Item 31-35 => Explicit E2E Data (Multiple Sections & Multi-paragraph Body)
+  {
+    id: '550e8400-e29b-41d4-a716-44665544e101',
     mentorId: MENTOR_PROFILE_ID,
     authorId: MENTOR_ID,
     categoryId: 1,
     coverAssetId: '550e8400-e29b-41d4-a716-446655440229',
-    title: project.title,
-    slug: project.slug,
-    description: project.description,
-    ...createProjectScope([{ title: project.section, body: project.body }]),
-    objectives: project.objectives,
+    title: 'Project 1: Product Foundation API',
+    slug: 'e2e-product-foundation-api',
+    description: 'Build the first backend boundary with authentication, domain models, and health checks.',
+    ...createProjectScope([
+      {
+        title: 'Overview',
+        body: `
+        Kita memulai perjalanan End-to-End dengan membangun fondasi API produk yang kuat. Pada project pertama ini, Anda akan mendefinisikan kontrak REST utama, merancang domain models yang bersih, serta menyiapkan authentication boundary dan health check endpoint pertama.
+        
+        Project ini menjadi fondasi bagi seluruh sistem classroom yang akan dibangun. Semua project berikutnya akan bergantung pada struktur, kontrak, dan pola yang kita tetapkan di sini. Dengan fondasi yang solid, kita dapat menghindari perubahan besar di tahap-tahap selanjutnya.
+      `,
+      },
+      {
+        title: 'Architecture',
+        body: `
+        Desain arsitektur pada tahap ini fokus pada pemisahan yang jelas antar lapisan. Kita akan memisahkan route handlers, authentication middleware, domain models, dan response contracts dengan tegas.
+        
+        Penerapan strict separation of concerns ini sangat penting agar business logic tidak tercampur dengan detail framework. Pola ini akan memudahkan kita ketika menambahkan persistence layer, frontend integration, dan progress automation di project-project mendatang.
+      `,
+      },
+      {
+        title: 'Implementation',
+        body: `
+        Pada tahap implementasi, Anda akan membangun health check endpoint, protected route pertama, sistem token signing, serta validation rules yang ketat.
+        
+        Anda juga akan mendefinisikan response models yang konsisten dan reusable. Semua komponen yang dibuat di project ini akan langsung digunakan sebagai dasar di Project 2 (Persistence) dan Project 3 (Frontend).
+      `,
+      },
+      {
+        title: 'Challenges',
+        body: `
+        Beberapa tantangan yang umum dihadapi adalah bagaimana mendesain kontrak API yang future-proof dan menjaga konsistensi response format sejak awal.
+        
+        Anda juga perlu memikirkan error handling strategy yang baik agar tidak perlu refactoring besar saat integrasi dengan frontend nanti.
+      `,
+      },
+      {
+        title: 'Best Practices',
+        body: `
+        Selalu definisikan interface dan DTO terlebih dahulu sebelum implementasi. Gunakan dependency injection untuk memudahkan testing.
+        
+        Buat dokumentasi kontrak API yang jelas, karena ini akan menjadi acuan utama untuk seluruh tim dan project selanjutnya.
+      `,
+      },
+    ]),
+    objectives: [
+      'Model the product API contract before implementation.',
+      'Prepare the first authenticated backend endpoint.',
+      'Validate the foundation against the full classroom flow.',
+    ],
     accessType: ContentAccessType.FREE,
     status: ContentStatus.PUBLISHED,
     price: 0.0,
     currency: 'IDR',
     publishedAt: new Date(),
-  })),
+  },
+
+  {
+    id: '550e8400-e29b-41d4-a716-44665544e102',
+    mentorId: MENTOR_PROFILE_ID,
+    authorId: MENTOR_ID,
+    categoryId: 1,
+    coverAssetId: '550e8400-e29b-41d4-a716-446655440229',
+    title: 'Project 2: Persistence and Query Layer',
+    slug: 'e2e-persistence-query-layer',
+    description: 'Connect durable storage and implement reliable query patterns for classroom data.',
+    ...createProjectScope([
+      {
+        title: 'Overview',
+        body: `
+        Melanjutkan dari fondasi API di Project 1, sekarang kita menghubungkan sistem dengan lapisan persistence yang durable. Anda akan mendesain schema database, repository pattern, dan query layer yang reliable untuk data classroom, lesson, dan progress.
+        
+        Project ini mengubah API yang sebelumnya menggunakan mock data menjadi sistem yang benar-benar terhubung dengan database. Ini menjadi titik krusial karena semua data yang ditampilkan di frontend bergantung pada layer ini.
+      `,
+      },
+      {
+        title: 'Architecture',
+        body: `
+        Kita menerapkan Repository Pattern dan Data Access Object (DAO) yang bersih untuk mengisolasi infrastruktur database dari domain logic.
+        
+        Arsitektur ini memastikan perubahan pada database tidak mempengaruhi business logic di Project 1. Pemisahan ini juga memudahkan proses testing dan skalabilitas di masa depan.
+      `,
+      },
+      {
+        title: 'Implementation',
+        body: `
+        Anda akan membuat database migrations, entity models, repository implementations, serta data seeding awal yang konsisten.
+        
+        Semua query yang dibutuhkan oleh frontend di Project 3 sudah dipersiapkan di sini agar integrasi berjalan mulus.
+      `,
+      },
+      {
+        title: 'Challenges',
+        body: `
+        Tantangan utama adalah menjaga konsistensi antara database schema dengan domain model, serta mengoptimasi query untuk performa yang baik sejak awal.
+        
+        Anda juga perlu merancang data seeding yang repeatable untuk keperluan development dan testing.
+      `,
+      },
+      {
+        title: 'Best Practices',
+        body: `
+        Gunakan migration tools dan version control untuk schema. Selalu buat repository interface terlebih dahulu sebelum implementasi konkret.
+        
+        Terapkan query optimization dan indexing sejak dini untuk menghindari performance issue di tahap berikutnya.
+      `,
+      },
+    ]),
+    objectives: [
+      'Create durable relational records for classroom data.',
+      'Implement deterministic repository-backed query paths.',
+      'Prepare persistence contracts for frontend integration.',
+    ],
+    accessType: ContentAccessType.FREE,
+    status: ContentStatus.PUBLISHED,
+    price: 0.0,
+    currency: 'IDR',
+    publishedAt: new Date(),
+  },
+
+  {
+    id: '550e8400-e29b-41d4-a716-44665544e103',
+    mentorId: MENTOR_PROFILE_ID,
+    authorId: MENTOR_ID,
+    categoryId: 1,
+    coverAssetId: '550e8400-e29b-41d4-a716-446655440229',
+    title: 'Project 3: Frontend Learning Shell',
+    slug: 'e2e-frontend-learning-shell',
+    description: 'Slice the learner-facing UI with a classroom shell, navigation, and content panel.',
+    ...createProjectScope([
+      {
+        title: 'Overview',
+        body: `
+        Setelah backend foundation dan persistence layer siap, saatnya membangun tampilan learner-facing. Pada project ini Anda akan membuat classroom shell lengkap beserta navigation, lesson content area, dan responsive layout.
+        
+        Frontend ini akan terhubung langsung dengan API yang telah dibangun di Project 1 dan 2, sehingga learner dapat merasakan pengalaman belajar yang sesungguhnya.
+      `,
+      },
+      {
+        title: 'Architecture',
+        body: `
+        Kita menerapkan component hierarchy yang jelas, state management yang terpisah antara UI state dan API state, serta strategi data fetching yang efisien.
+        
+        Pemisahan yang baik antara presentation layer dan data layer memastikan UI tetap responsif dan mudah di-maintain.
+      `,
+      },
+      {
+        title: 'Implementation',
+        body: `
+        Anda akan membangun responsive grid layout, lesson player shell, navigation antar project dan lesson, serta integrasi dengan backend API.
+        
+        Mock data sementara juga disiapkan agar pengembangan UI dapat berjalan paralel dengan backend.
+      `,
+      },
+      {
+        title: 'Challenges',
+        body: `
+        Tantangan terbesar adalah menjaga performa UI saat fetching data dan mengelola state yang kompleks antara berbagai komponen.
+        
+        Anda juga perlu memastikan desain responsive yang baik di berbagai ukuran layar.
+      `,
+      },
+      {
+        title: 'Best Practices',
+        body: `
+        Gunakan custom hooks untuk data fetching dan state management. Pisahkan UI components dari business logic sebanyak mungkin.
+        
+        Terapkan loading states, error boundaries, dan optimistic updates untuk meningkatkan user experience.
+      `,
+      },
+    ]),
+    objectives: [
+      'Slice the classroom shell around real API state.',
+      'Build responsive lesson navigation and content panels.',
+      'Keep learner UI state isolated from backend integration details.',
+    ],
+    accessType: ContentAccessType.FREE,
+    status: ContentStatus.PUBLISHED,
+    price: 0.0,
+    currency: 'IDR',
+    publishedAt: new Date(),
+  },
+
+  {
+    id: '550e8400-e29b-41d4-a716-44665544e104',
+    mentorId: MENTOR_PROFILE_ID,
+    authorId: MENTOR_ID,
+    categoryId: 1,
+    coverAssetId: '550e8400-e29b-41d4-a716-446655440229',
+    title: 'Project 4: Progress Automation',
+    slug: 'e2e-progress-automation',
+    description: 'Persist lesson status changes and recalculate project and class progress.',
+    ...createProjectScope([
+      {
+        title: 'Overview',
+        body: `
+        Project ini menghubungkan semua layer yang telah dibangun sebelumnya dengan fitur inti pembelajaran: otomatisasi progress tracking. Anda akan mengimplementasikan mekanisme untuk menyimpan event lesson open, lesson complete, serta menghitung progress project dan class secara otomatis.
+        
+        Fitur ini sangat penting untuk memberikan pengalaman belajar yang seamless bagi user.
+      `,
+      },
+      {
+        title: 'Architecture',
+        body: `
+        Kita menerapkan pendekatan event-driven untuk progress calculation dan real-time synchronization antara frontend dan backend.
+        
+        Desain ini memastikan konsistensi data progress meskipun user mengakses dari multiple device.
+      `,
+      },
+      {
+        title: 'Implementation',
+        body: `
+        Anda akan membuat event handlers, background triggers untuk recalculasi progress, serta endpoint API yang mendukung sync progress.
+        
+        Frontend dari Project 3 akan memanggil endpoint ini setiap kali user berinteraksi dengan lesson.
+      `,
+      },
+      {
+        title: 'Challenges',
+        body: `
+        Tantangan utama adalah menjaga konsistensi progress di berbagai kondisi (multiple tab, device, atau saat offline).
+        
+        Anda juga perlu merancang perhitungan progress yang akurat dan efisien.
+      `,
+      },
+      {
+        title: 'Best Practices',
+        body: `
+        Gunakan webhook atau background job untuk recalculasi progress. Terapkan idempotency pada endpoint progress update.
+        
+        Selalu update UI secara real-time menggunakan WebSocket atau polling strategy yang efisien.
+      `,
+      },
+    ]),
+    objectives: [
+      'Persist lesson open and completion events.',
+      'Recalculate project and class progress after progress mutations.',
+      'Support resume behavior without manual save actions.',
+    ],
+    accessType: ContentAccessType.FREE,
+    status: ContentStatus.PUBLISHED,
+    price: 0.0,
+    currency: 'IDR',
+    publishedAt: new Date(),
+  },
+
+  {
+    id: '550e8400-e29b-41d4-a716-44665544e105',
+    mentorId: MENTOR_PROFILE_ID,
+    authorId: MENTOR_ID,
+    categoryId: 1,
+    coverAssetId: '550e8400-e29b-41d4-a716-446655440229',
+    title: 'Project 5: Release Readiness',
+    slug: 'e2e-release-readiness',
+    description: 'Finalize the end-to-end flow with verification, failure states, and release checks.',
+    ...createProjectScope([
+      {
+        title: 'Overview',
+        body: `
+        Ini adalah tahap akhir dari seluruh rangkaian E2E tutorial. Kita akan menjalankan keseluruhan classroom flow dari awal hingga akhir, menguji berbagai skenario, termasuk edge cases dan empty states.
+        
+        Project ini memastikan bahwa semua yang telah dibangun di Project 1 sampai 4 berintegrasi dengan baik dan siap digunakan di lingkungan production.
+      `,
+      },
+      {
+        title: 'Architecture',
+        body: `
+        Kita menyusun strategi testing E2E yang komprehensif, error handling yang matang, serta observability untuk memantau seluruh sistem.
+        
+        Pendekatan ini membantu mengidentifikasi potensi masalah sebelum aplikasi benar-benar dirilis ke user.
+      `,
+      },
+      {
+        title: 'Implementation',
+        body: `
+        Anda akan melengkapi data seeding untuk testing, menangani berbagai failure scenarios, membuat verification checklist, dan memastikan semua integrasi antar layer berjalan lancar.
+        
+        Pada akhir project ini, Anda akan memiliki satu sistem classroom lengkap yang production-ready.
+      `,
+      },
+      {
+        title: 'Challenges',
+        body: `
+        Tantangan terbesar adalah menguji semua kemungkinan edge case dan memastikan sistem tetap stabil di berbagai kondisi.
+        
+        Anda juga perlu mempersiapkan monitoring dan logging yang baik untuk production environment.
+      `,
+      },
+      {
+        title: 'Best Practices',
+        body: `
+        Buat comprehensive test suite (unit, integration, dan E2E). Selalu gunakan environment variables untuk konfigurasi production.
+        
+        Lakukan final security review dan performance testing sebelum release.
+      `,
+      },
+    ]),
+    objectives: [
+      'Verify the complete classroom journey end to end.',
+      'Handle no-lesson and empty-state failure modes.',
+      'Prepare the seeded class for repeatable frontend testing.',
+    ],
+    accessType: ContentAccessType.FREE,
+    status: ContentStatus.PUBLISHED,
+    price: 0.0,
+    currency: 'IDR',
+    publishedAt: new Date(),
+  },
 ];
