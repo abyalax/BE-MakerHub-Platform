@@ -2,6 +2,11 @@
 
 NestJS backend for MakerHub. The API uses TypeScript, TypeORM, PostgreSQL, Redis, MinIO, Mailpit, JWT auth, role-based authorization, queues, storage, payments, migrations, and seed data.
 
+## Repository
+
+- Backend: [https://github.com/abyalax/BE-MakerHub-Platform](https://github.com/abyalax/BE-MakerHub-Platform)
+- Frontend: [https://github.com/abyalax/FE-MakerHub-Platform](https://github.com/abyalax/FE-MakerHub-Platform)
+
 ## Features
 
 - Authentication with JWT and HTTP-only cookies
